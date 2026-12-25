@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>FX MOTION</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="FX MOTION is a free motion editor for iPhone and iPad: thousands of effects, velocity reverse, 3D camera tracking, After Effects import and templates you can share.">
+<meta name="theme-color" content="#1e1539">
+<meta property="og:title" content="FX MOTION">
+<meta property="og:description" content="Edit like After Effects. On your iPhone. Free.">
+<meta property="og:image" content="icon.png">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+<!--
+  YOU DON'T HAVE TO EDIT THIS PAGE.
+  Everything with a name takes its text from your list in Cloudflare: data-v="effects" shows the value called  effects.
+  Cloudflare → Storage & databases → Workers KV → fxmotion → KV Pairs → key + value → Add entry. It shows after a minute or two.
+
+  effects  presets  animations  styles  fonts  blends  languages  looks  ios     numbers
+  version  date  size                                                            found by themselves from the .ipa
+  download                                                                       only if the .ipa is somewhere else: the link to it
+  headline  intro                                                                the big text at the top
+  banner                                                                         a message in a bar above everything
+  news       Title: text | Title: text                                           the list "What's new"
+  features   Title: text | Title: text                                           extra cards under "What it does"
+  tiktok  instagram  youtube  discord  telegram                                  your name or a link, shown at the bottom
+
+  A value that isn't set keeps what is written here.
+-->
+<!--
+  Look based on "Freebie Interactive Flat Design UI" by Javier Latorre López-Villalta
+  https://codepen.io/jlalovi/pen/nYgyEg  (inspired by graphicburger.com)
+  The MIT License (MIT). Copyright (c) 2026 Javier Latorre López-Villalta
+  Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
+  documentation files (the "Software"), to deal in the Software without restriction, including without limitation the
+  rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit
+  persons to whom the Software is furnished to do so, subject to the following conditions: The above copyright notice and
+  this permission notice shall be included in all copies or substantial portions of the Software.
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE
+  WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+  COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
+  OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+-->
+<style>
+/* One flat palette taken from the logo: violet, magenta, pink on indigo. Same in light and dark. */
+:root{color-scheme:dark;--bg:#1e1539;--box:#382a69;--box2:#514088;--line:#1e1539;--soft:#b9abe6;--text:#e4dcfb;
+  --violet:#7450f5;--violet2:#5c3ad6;--mag:#ab3fc6;--mag2:#8f2fa8;--pink:#d93680;--pink2:#b82869;--indigo:#4a35b0;--indigo2:#3a288f;--lilac:#d9b8ff;--rose:#ff6bb0}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:20px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:#fff;font:16px/1.55 Ubuntu,"Trebuchet MS",sans-serif;overflow-x:clip;position:relative}
+h1,h2,h3,p,ul,ol,figure{margin:0;padding:0}ul,ol{list-style:none}img{max-width:100%}
+a{color:#fff;text-decoration:none}button,input{font-family:inherit}
+[hidden]{display:none!important}
+a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
+/* Big flat echoes of the logo behind everything */
+.back{position:absolute;inset:0;overflow:hidden;z-index:-1;pointer-events:none}
+.back svg{position:absolute;width:1100px;height:1100px;opacity:.5}
+.back svg:nth-child(1){left:-520px;top:560px}.back svg:nth-child(2){right:-560px;top:1700px;transform:scaleX(-1)}.back svg:nth-child(3){left:-600px;top:3100px}
+.main{width:min(1100px,100% - 32px);margin:0 auto;padding:clamp(16px,4vw,48px) 0 60px}
+.block{background:var(--box);border-radius:6px;margin-bottom:25px;overflow:hidden}
+.titular{font-size:17px;line-height:1.3;font-weight:700;text-transform:uppercase;text-align:center;padding:19px 14px}
+.soft{color:var(--soft)}
+.v{background:var(--violet)}.m{background:var(--mag)}.p{background:var(--pink)}.i{background:var(--indigo)}
+/* Buttons with an edge you can press down */
+.button{display:inline-flex;align-items:center;justify-content:center;gap:11px;min-height:54px;padding:0 26px;border:0;border-radius:6px;font-weight:700;font-size:16px;color:#fff;text-transform:uppercase;
+  background:var(--pink);box-shadow:0 5px 0 var(--pink2);transition:background .2s,transform .08s,box-shadow .08s;cursor:pointer;margin-bottom:5px;-webkit-tap-highlight-color:transparent}
+.button:hover{background:#e6458e}.button:active{transform:translateY(5px);box-shadow:0 0 0 var(--pink2)}
+.button.white{background:#fff;color:#5a2fb8;box-shadow:0 5px 0 #cdb4f5}.button.white:hover{background:#f6efff}
+.button.line{background:#ffffff26;box-shadow:0 5px 0 #0000002b}.button.line:hover{background:#ffffff38}
+.button .fa{font-size:20px}
+/* The long shadow every icon had back then */
+.long{overflow:hidden;text-shadow:1px 1px var(--s),2px 2px var(--s),3px 3px var(--s),4px 4px var(--s),5px 5px var(--s),6px 6px var(--s),7px 7px var(--s),8px 8px var(--s),9px 9px var(--s),10px 10px var(--s),11px 11px var(--s),12px 12px var(--s),13px 13px var(--s),14px 14px var(--s),15px 15px var(--s),16px 16px var(--s),17px 17px var(--s),18px 18px var(--s),19px 19px var(--s),20px 20px var(--s),21px 21px var(--s),22px 22px var(--s),23px 23px var(--s),24px 24px var(--s),25px 25px var(--s),26px 26px var(--s),27px 27px var(--s),28px 28px var(--s),29px 29px var(--s),30px 30px var(--s),31px 31px var(--s),32px 32px var(--s),33px 33px var(--s),34px 34px var(--s),35px 35px var(--s),36px 36px var(--s),37px 37px var(--s),38px 38px var(--s),39px 39px var(--s),40px 40px var(--s),41px 41px var(--s),42px 42px var(--s),43px 43px var(--s),44px 44px var(--s)}
+.v .long,.v.long{--s:var(--violet2)}.m .long,.m.long{--s:var(--mag2)}.p .long,.p.long{--s:var(--pink2)}.i .long,.i.long{--s:var(--indigo2)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 25px}
+.two>*{display:flex;flex-direction:column}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 25px}
+.cols>div{display:flex;flex-direction:column}.cols .grow{flex:1;display:flex;flex-direction:column}
+@media(max-width:940px){.cols{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:720px){.two,.cols{grid-template-columns:minmax(0,1fr)}.block{margin-bottom:18px}}
+
+/* header */
+.banner{display:flex;gap:12px;align-items:center;justify-content:center;background:var(--rose);color:#3a0f2c;font-weight:700;padding:12px 18px;text-align:center;border-radius:6px;margin-bottom:18px}
+.banner::before{content:"\f0a1";font:normal 18px FontAwesome}
+.top{display:flex;align-items:stretch;justify-content:space-between}
+.me{display:flex;align-items:center;gap:13px;padding:0 20px;font-size:18px;font-weight:700;white-space:nowrap}
+.me img{width:48px;height:48px;border-radius:12px;display:block;flex:none}
+.ver{font-size:13px;line-height:22px;padding:0 9px;border-radius:20px;background:var(--pink)}
+nav{display:flex;margin-right:auto}
+nav a{display:flex;align-items:center;gap:11px;height:78px;padding:4px 20px 0;font-size:16px;border-bottom:4px solid transparent;transition:background .3s,border-color .3s}
+nav .fa{font-size:19px;color:var(--soft)}
+nav a:hover{background:var(--box2);border-color:var(--rose)}
+.get{display:flex;align-items:center;gap:10px;padding:0 26px;font-weight:700;text-transform:uppercase;background:var(--pink);transition:background .2s}
+.get:hover{background:#e6458e}
+@media(max-width:940px){.top{flex-wrap:wrap}.me{padding:13px 16px;flex:1}nav{order:3;width:100%;border-top:1px solid var(--line);overflow-x:auto;scrollbar-width:none}nav::-webkit-scrollbar{display:none}nav a{flex:1 0 auto;justify-content:center;height:54px;padding:4px 14px 0;font-size:15px}nav .fa{display:none}}
+
+@media(max-width:410px){.me{gap:9px;padding:13px 8px 13px 12px;font-size:16px}.me img{width:40px;height:40px;border-radius:10px}.ver{padding:0 7px}.get{padding:0 15px;gap:8px;font-size:15px}}
+
+/* hero */
+.hero{position:relative;display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);background:linear-gradient(135deg,#6a45f0,#a13cc8 55%,#dc3a86);overflow:hidden}
+.words{padding:clamp(28px,5vw,60px);padding-right:0;align-self:center;position:relative;z-index:2}
+.hero h1{font-size:clamp(36px,5vw,56px);line-height:1.06;font-weight:700;text-wrap:balance}.hero h1 span{display:block;text-wrap:balance}
+.hero p{margin-top:18px;font-size:18px;max-width:27em}
+.go{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.hero small{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:16px;font-size:14.500px}
+#size::before{content:"\f0a0";font:normal 14px FontAwesome;margin-right:6px;opacity:.75}.hero small span{white-space:nowrap}.hero small .fa{margin-right:6px;opacity:.75}
+.stage{position:relative;height:590px;--w:270px;--h:552px;--l:900px}
+.echo{position:absolute;left:-70px;top:50px;width:560px;height:480px;overflow:visible}
+.echo path{animation:echo 6s cubic-bezier(.3,0,.2,1) infinite}.echo path:nth-child(2){animation-delay:.12s}.echo path:nth-child(3){animation-delay:.24s}
+@keyframes echo{0%,100%{transform:translateX(0)}18%{transform:translateX(-26px)}42%{transform:translateX(30px)}60%{transform:translateX(0)}}
+.phone{position:absolute;left:calc(50% - var(--w)/2);top:44px;width:var(--w);height:var(--h);border-radius:38px;background:#120a2b;border:7px solid #2a1b5a;overflow:hidden;font-size:12px;line-height:1.2}
+.fall{position:absolute;left:calc(50% - var(--w)/2);top:44px;width:calc(var(--w) + var(--l));height:calc(var(--h) + var(--l));background:#2a0f5e;opacity:.3;
+  clip-path:polygon(calc(var(--w) - 11px) 11px,calc(var(--w) - 11px + var(--l)) calc(11px + var(--l)),calc(11px + var(--l)) calc(var(--h) - 11px + var(--l)),11px calc(var(--h) - 11px),calc(var(--w)/2) calc(var(--h)/2))}
+.phead{display:flex;align-items:center;gap:9px;height:46px;padding:8px 13px 0;font-size:13px}
+.phead b{background:var(--pink);border-radius:13px;padding:5px 11px;font-size:11.500px}.phead span{flex:1;font-weight:500;padding-left:3px}
+.view{position:relative;height:228px;background:#08041a;display:flex;justify-content:center}
+.view canvas{height:228px;width:182px;display:block}
+.view em{position:absolute;left:50%;top:8px;transform:translateX(-50%);font-style:normal;font-weight:500;font-size:11.500px;background:#120a2bcc;border-radius:12px;padding:5px 11px;white-space:nowrap}
+.pctl{display:flex;align-items:center;justify-content:space-between;height:36px;padding:0 15px;color:var(--soft);font-size:14px}.pctl b{font-size:11.500px;font-weight:500;color:#fff;font-variant-numeric:tabular-nums}
+.lanes{position:relative;height:calc(var(--h) - 324px);background:#1a1138;overflow:hidden}
+.lanes>div{position:absolute;left:50%;top:0;bottom:0;width:0;will-change:transform}
+.lanes s{position:absolute;height:32px;border-radius:5px;text-decoration:none;padding:9px 8px 0;font-size:11px;font-weight:500;overflow:hidden;white-space:nowrap}
+.lanes u{position:absolute;width:9px;height:9px;background:#fff;transform:rotate(45deg);margin:-4.500px}
+.lanes i{position:absolute;top:0;width:1px;height:6px;background:#6b5aa8}
+.needle{position:absolute;left:calc(50% - 1px);bottom:0;width:2px;height:calc(var(--h) - 324px);background:#fff}.needle::before{content:"";position:absolute;left:-5px;top:0;border:6px solid transparent;border-top:8px solid #fff;border-bottom:0}
+.chip{position:absolute;display:flex;align-items:center;gap:9px;background:#fff;color:#4a2aa0;font-weight:700;font-size:15px;border-radius:6px;padding:9px 14px 9px 9px;box-shadow:9px 9px 0 #2a0f5e4d;animation:bob 5s ease-in-out infinite}
+.chip i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font-style:normal;font-size:15px}
+.chip.a{right:22px;top:118px}.chip.b{left:6px;top:322px;animation-delay:-2.200s}.chip.c{right:14px;top:438px;animation-delay:-3.600s}
+@keyframes bob{50%{transform:translateY(-10px)}}
+.facts{display:grid;grid-template-columns:repeat(4,1fr)}
+.facts li{border-top:4px solid;padding:15px 8px;text-align:center;border-left:1px solid var(--line);transition:background .3s}
+.facts li:hover{background:var(--box2)}.facts li:first-child{border-left:0}.facts .fa{color:var(--soft);font-size:20px;margin-right:9px}
+@media(max-width:720px){.hero{grid-template-columns:minmax(0,1fr)}.words{padding:30px 22px 0}.go .button{flex:1 1 auto}.stage{height:512px;margin-top:6px}.echo{left:-90px;top:30px;width:480px}.phone,.fall{top:26px}
+  .chip.a{right:12px;top:78px}.chip.b{left:10px;top:236px}.chip.c{right:12px;top:366px}.facts{grid-template-columns:repeat(2,1fr)}.facts li{font-size:15px;padding:13px 6px}.facts li:nth-child(3){border-left:0}}
+@media(max-width:370px){.stage{--w:240px}.chip{transform:scale(.9)}}
+
+/* try the effects */
+.try{position:relative;background:#120a2b}
+.try canvas{display:block;width:100%;height:clamp(300px,42vw,470px);touch-action:pan-y;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.try p{position:absolute;left:16px;top:14px;background:#120a2bb3;border-radius:5px;padding:7px 13px;font-size:14px;pointer-events:none}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:16px 16px 12px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chips button,.tabs button{flex:none;min-height:44px;padding:0 17px;border:0;border-radius:5px;background:var(--box2);color:#fff;font-weight:500;font-size:15px;cursor:pointer;transition:background .2s;-webkit-tap-highlight-color:transparent}
+.chips button:hover,.tabs button:hover{background:#6552a3}.chips [aria-pressed=true],.tabs [aria-selected=true]{background:var(--pink)}
+.amount{display:flex;align-items:center;gap:16px;padding:4px 18px 20px;font-weight:500}
+input[type=range]{-webkit-appearance:none;appearance:none;flex:1;height:44px;margin:0;background:none;cursor:pointer;--n:50%}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--rose) var(--n),var(--bg) var(--n))}
+input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--rose) var(--n),var(--bg) var(--n))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-10px;border-radius:50%;border:0;background:#fff;box-shadow:0 4px 0 #0000004d}
+input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;border:0;background:#fff;box-shadow:0 4px 0 #0000004d}
+.amount output{width:3.200em;text-align:right;font-variant-numeric:tabular-nums}
+
+/* new, handle */
+.news li{position:relative;border-top:1px solid var(--line);padding:16px 20px 17px 62px;transition:background .2s;color:var(--text)}
+.news li:first-child{border-top:0}.news li:hover{background:var(--box2)}
+.news li::before{content:"";position:absolute;left:24px;top:22px;width:15px;height:15px;background:var(--rose);transform:rotate(45deg)}
+.news li:nth-child(3n+2)::before{background:var(--violet)}.news li:nth-child(3n)::before{background:var(--mag)}
+.news b{display:block;color:#fff;font-weight:700}
+.cover{flex:1;display:block;width:100%;height:150px;min-height:150px;background:#120a2b}
+.handle{display:flex;flex-direction:column;padding:0 22px 24px;text-align:center;align-items:center;gap:15px}
+.face{width:124px;height:124px;margin-top:-68px;border-radius:50%;border:7px solid var(--box);display:grid;place-items:center;font-size:56px;font-weight:700;line-height:1;position:relative}
+.type{display:flex;align-items:center;width:100%;max-width:360px;background:var(--bg);border-radius:6px;padding:0 16px;font-size:24px;font-weight:700}
+.type label{color:var(--rose)}.type input{flex:1;height:60px;border:0;background:none;color:#fff;font-weight:700;font-size:24px;outline:0;padding:0 0 0 2px}.type:focus-within{box-shadow:0 0 0 3px var(--rose)}
+.type input::placeholder{color:#8877bd}
+.handle p{color:var(--text);max-width:30em}
+
+/* templates */
+.temp{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);align-items:stretch}
+.temp ol{padding:clamp(20px,3vw,34px);display:flex;flex-direction:column;justify-content:center;gap:22px}
+.temp li{display:grid;grid-template-columns:54px minmax(0,1fr);gap:0 16px}
+.temp li>.fa{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-size:21px;grid-row:span 2}
+.temp h3{font-size:18px;line-height:1.3}.temp li p{color:var(--text)}
+.covers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding:26px;background:#2a1e54}
+.covers figure{position:relative;border-radius:8px;overflow:hidden;aspect-ratio:9/16;background:#120a2b}
+.covers canvas{position:absolute;inset:0;width:100%;height:100%}
+.covers figcaption{position:absolute;left:0;right:0;bottom:0;padding:9px 11px;background:#120a2bb8;font-size:14px;font-weight:500;line-height:1.3}
+.covers small{display:block;color:var(--soft);font-size:13px;font-weight:400}
+@media(max-width:820px){.temp{grid-template-columns:minmax(0,1fr)}.covers{padding:18px;gap:10px}}
+@media(max-width:480px){.covers figcaption{padding:7px 8px;font-size:13px}.covers small{display:none}}
+
+/* the kit */
+.menu li{border-top:1px solid var(--line);display:flex;align-items:center;gap:15px;min-height:59px;padding:0 15px 0 20px;transition:background .2s}
+.menu .fa{width:26px;text-align:center;font-size:22px;color:var(--soft);transition:color .2s}
+.menu b{margin-left:auto;font-weight:500;font-size:15px;line-height:26px;min-width:44px;padding:0 10px;text-align:center;border-radius:15px;background:var(--box2);transition:background .3s;font-variant-numeric:tabular-nums}
+.menu li:hover{background:var(--box2)}.menu li:hover .fa{color:#fff}.menu li:hover b{background:var(--pink)}
+.donut{position:relative;width:200px;margin:4px auto 26px}
+.donut svg{display:block;width:200px;height:200px}
+.donut circle{fill:none;stroke-width:35;transition:stroke-dasharray 1.200s cubic-bezier(.3,0,.1,1)}
+.donut p{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font-size:36px;line-height:1.05;font-variant-numeric:tabular-nums}.donut p span{display:block}.donut .soft{font-size:17px}
+.cells{display:grid;grid-template-columns:1fr 1fr;gap:1px;text-align:center}
+.cells li{background:var(--box2);border-top:4px solid;padding:10px 8px 14px;font-size:15px}.cells b{display:block;font-size:26px;font-weight:400;line-height:1.3}
+.drive{display:block;width:100%;height:150px;background:#120a2b}
+.chart{padding:12px 0 0}.chart svg{display:block;width:100%;height:190px}
+.pick{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:18px 18px 0}
+.pick button{min-height:46px;padding:4px;border:0;border-radius:5px;background:var(--box2);color:#fff;font-weight:500;font-size:15px;cursor:pointer;transition:background .3s}
+.pick button:hover{background:#6552a3}.pick [aria-pressed=true]{background:var(--pink)}
+.say{padding:15px 20px 20px;color:var(--soft);font-size:15px;min-height:86px}
+.big{padding:16px 20px 18px 30px;background:var(--pink)}.big b{display:flex;align-items:center;gap:18px;font-size:76px;line-height:1.1;font-weight:400}.big .fa{font-size:46px}
+.rows li{display:flex;justify-content:space-between;gap:12px;padding:16px 20px;border-top:1px solid var(--line);transition:background .3s}.rows li:hover{background:var(--box2)}.rows li span:last-child{text-align:right}
+.day{background:var(--indigo);text-align:center;padding-bottom:28px}
+.bar{display:flex;background:var(--indigo2)}.bar h2{flex:1;padding-inline:0;text-transform:none}
+.bar button{width:60px;border:0;background:none;color:#fff;cursor:pointer;transition:background .3s}.bar button:hover{background:#2c1d72}
+.bar .fa{width:26px;height:26px;line-height:21px;font-size:18px;border:2px solid #fff;border-radius:50%}
+.day .mid{flex:1;display:grid;place-content:center}.day b{width:210px;height:210px;margin:24px auto 16px;border-radius:50%;background:var(--violet);--s:var(--violet2);display:grid;place-items:center;font-size:104px;line-height:1;font-weight:400}.day p{padding:0 16px;min-height:52px;display:grid;place-content:center}
+@media(min-width:941px){.day b{width:250px;height:250px;font-size:124px}}
+@media(min-width:721px) and (max-width:940px){#kit>div:last-child{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:0 25px}}
+
+/* what it does */
+.tabs{display:flex;flex-wrap:wrap;gap:8px;padding:16px}
+.feat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:25px;margin-bottom:25px}
+.feat article{background:var(--box);border-radius:6px;overflow:hidden}
+.feat h3{display:flex;align-items:stretch;font-size:17px;line-height:1.3;font-weight:700}
+.feat h3 .fa{flex:none;width:62px;min-height:62px;display:grid;place-items:center;font-size:23px;background:#0000001f}
+.feat h3 span{padding:18px 16px;align-self:center}.feat p{padding:17px 20px 21px;color:var(--text)}
+@media(max-width:940px){.feat{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:720px){.feat{grid-template-columns:minmax(0,1fr);gap:14px;margin-bottom:18px}.tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}}
+
+/* install, questions, end */
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.steps li{border-top:4px solid;border-left:1px solid var(--line);padding:26px 24px 28px;text-align:center;transition:background .3s}.steps li:first-child{border-left:0}.steps li:hover{background:var(--box2)}
+.steps .fa{display:grid;place-items:center;width:96px;height:96px;margin:0 auto 18px;border-radius:50%;font-size:38px}.steps h3{font-size:20px;line-height:1.3;margin-bottom:8px}.steps p{color:var(--text)}
+@media(max-width:720px){.steps{grid-template-columns:minmax(0,1fr)}.steps li{border-left:0}}
+details{border-top:1px solid var(--line)}
+summary{display:flex;align-items:center;gap:16px;min-height:60px;padding:14px 18px 14px 22px;font-size:17px;cursor:pointer;list-style:none;transition:background .2s}summary::-webkit-details-marker{display:none}summary:hover{background:var(--box2)}
+summary .fa{margin-left:auto;width:25px;height:25px;line-height:21px;border:2px solid var(--soft);border-radius:50%;text-align:center;font-size:13px;color:var(--soft);transition:transform .3s,color .3s,border-color .3s;flex:none}
+[open]>summary .fa{transform:rotate(135deg);color:var(--rose);border-color:var(--rose)}details p{padding:2px 22px 22px;max-width:46em;color:var(--text)}
+.cta{display:flex;flex-wrap:wrap;align-items:center;gap:24px 28px;padding:clamp(24px,4vw,40px);background:linear-gradient(120deg,#6a45f0,#a13cc8 55%,#dc3a86)}
+.cta img{width:112px;height:112px;border-radius:26px}.cta div{flex:1 1 260px}.cta h2{font-size:clamp(27px,3.600vw,38px);line-height:1.12}.cta p{margin-top:8px;font-size:17px}
+footer{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;color:var(--soft);font-size:15px;padding:0 4px}footer span{margin-right:auto;padding:10px 0}
+footer a{color:var(--soft);min-height:44px;display:flex;align-items:center;gap:8px}footer a:hover{color:#fff}footer .fa{font-size:20px}
+/* A download bar that comes along on phones */
+.stick{position:fixed;left:0;right:0;bottom:0;z-index:9;display:flex;align-items:center;gap:13px;padding:11px 14px calc(11px + env(safe-area-inset-bottom,0px));background:var(--box);border-top:4px solid var(--rose);transform:translateY(110%);visibility:hidden;transition:transform .3s,visibility .3s}
+.stick.on{transform:none;visibility:visible}.stick img{width:42px;height:42px;border-radius:10px}.stick p{flex:1;line-height:1.25;font-weight:700}.stick p small{display:block;font-weight:400;color:var(--soft);font-size:13px}
+.stick .button{min-height:44px;padding:0 18px;font-size:14px;margin:0 0 4px;box-shadow:0 4px 0 var(--pink2)}
+@media(min-width:721px){.stick{display:none}}@media(max-width:720px){.main{padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="back" aria-hidden="true">
+  <svg viewBox="0 0 1000 1000"><path d="M60 180 560 500 60 820z" fill="#261b49"/><path d="M220 180 720 500 220 820z" fill="#2c2054"/><path d="M380 180 880 500 380 820z" fill="#33265f"/></svg>
+  <svg viewBox="0 0 1000 1000"><path d="M60 180 560 500 60 820z" fill="#261b49"/><path d="M220 180 720 500 220 820z" fill="#2c2054"/><path d="M380 180 880 500 380 820z" fill="#33265f"/></svg>
+  <svg viewBox="0 0 1000 1000"><path d="M60 180 560 500 60 820z" fill="#261b49"/><path d="M220 180 720 500 220 820z" fill="#2c2054"/><path d="M380 180 880 500 380 820z" fill="#33265f"/></svg>
+</div>
+<div class="main" id="top">
+
+<p class="banner" data-v="banner" hidden></p>
+
+<header class="block top">
+  <a class="me" href="#top"><img src="icon.png" alt="" width="48" height="48">FX MOTION<span class="ver" data-v="version">v13</span></a>
+  <nav aria-label="Page">
+    <a href="#try"><i class="fa fa-magic" aria-hidden="true"></i>Effects</a>
+    <a href="#new"><i class="fa fa-star-o" aria-hidden="true"></i>New</a>
+    <a href="#features"><i class="fa fa-th-large" aria-hidden="true"></i>Features</a>
+    <a href="#install"><i class="fa fa-mobile" aria-hidden="true"></i>Install</a>
+    <a href="#questions"><i class="fa fa-comment-o" aria-hidden="true"></i>Questions</a>
+  </nav>
+  <a class="get" data-link="download" href="FXMotion-Dec25-v13-signed.ipa"><i class="fa fa-cloud-download" aria-hidden="true"></i>Get it</a>
+</header>
+
+<section class="block">
+  <div class="hero">
+    <div class="words">
+      <h1 data-v="headline"><span>Edit like After Effects.</span><span>On your iPhone.</span></h1>
+      <p data-v="intro"><span data-v="effects">2,501</span> effects, velocity reverse, 3D camera tracking and templates you can share. A whole motion editor in your pocket, for free.</p>
+      <div class="go">
+        <a class="button white" data-link="download" href="FXMotion-Dec25-v13-signed.ipa"><i class="fa fa-cloud-download" aria-hidden="true"></i>Download .ipa</a>
+        <a class="button line" href="#try"><i class="fa fa-magic" aria-hidden="true"></i>Try effects</a>
+      </div>
+      <small><span><i class="fa fa-tag" aria-hidden="true"></i><span data-v="version">v13</span></span><span><i class="fa fa-calendar-o" aria-hidden="true"></i><span data-v="date">December 25</span></span><span id="size" data-v="size" hidden></span><span><i class="fa fa-apple" aria-hidden="true"></i>iOS <span data-v="ios">17</span> or later</span></small>
+    </div>
+    <div class="stage" aria-hidden="true">
+      <svg class="echo" viewBox="0 0 560 480"><path d="M30 40 300 240 30 440z" fill="#b48afc" fill-opacity=".45"/><path d="M130 24 420 240 130 456z" fill="#dcc0ff" fill-opacity=".4"/><path d="M240 10 540 240 240 470z" fill="#fff" fill-opacity=".28"/></svg>
+      <div class="fall"></div>
+      <div class="phone">
+        <div class="phead"><i class="fa fa-angle-left fa-lg"></i><span>night drive</span><i class="fa fa-paper-plane-o"></i><b>Export</b></div>
+        <div class="view"><canvas id="film"></canvas><em id="now">Echo</em></div>
+        <div class="pctl"><i class="fa fa-undo"></i><b id="clock">00:00.0</b><i class="fa fa-pause"></i><i class="fa fa-diamond"></i><i class="fa fa-expand"></i></div>
+        <div class="lanes"><div id="lanes"></div></div>
+        <div class="needle"></div>
+      </div>
+      <div class="chip a"><i class="fa fa-diamond p"></i>1x 24°</div>
+      <div class="chip b"><i class="fa fa-backward v"></i>Reverse</div>
+      <div class="chip c"><i class="fa fa-paper-plane m"></i>Template</div>
+    </div>
+  </div>
+  <ul class="facts">
+    <li style="border-top-color:var(--violet)"><i class="fa fa-apple" aria-hidden="true"></i>iPhone &amp; iPad</li>
+    <li style="border-top-color:var(--mag)"><i class="fa fa-film" aria-hidden="true"></i>4K at 120 fps</li>
+    <li style="border-top-color:var(--pink)"><i class="fa fa-globe" aria-hidden="true"></i><span data-v="languages">10</span> languages</li>
+    <li style="border-top-color:var(--rose)"><i class="fa fa-heart-o" aria-hidden="true"></i>Free</li>
+  </ul>
+</section>
+
+<section class="block" id="try">
+  <h2 class="titular v">Try some effects right here</h2>
+  <div class="try"><canvas id="play" role="img" aria-label="A car driving into the sunset, with the chosen effect on it"></canvas><p id="tip">Hold the picture to see it without the effect</p></div>
+  <div class="chips" id="chips" role="group" aria-label="Effect"></div>
+  <div class="amount"><label for="much">Amount</label><input type="range" id="much" min="0" max="100" value="60"><output id="muchsay" for="much">60 %</output></div>
+</section>
+
+<div class="two" id="new">
+  <section class="block">
+    <h2 class="titular p">What’s new in <span data-v="version" style="text-transform:none">v13</span></h2>
+    <ul class="news" data-list="news">
+      <li><b>Templates</b>Tap the paper plane next to Export. Other people drop their own clips into your edit.</li>
+      <li><b>@handles</b>Your own name on everything you share, and a page with all of it.</li>
+      <li><b>Presets that move</b>All <span data-v="presets">107</span> play on a clip before you use them. 12 of them are new reverses.</li>
+      <li><b>More effects</b>Drop shadows, text effects, looks and transitions: <span data-v="effects">2,501</span> in total.</li>
+      <li><b>Any angle</b>Turn as far as you like. 384° reads 1x 24°, like in After Effects.</li>
+    </ul>
+  </section>
+  <section class="block">
+    <h2 class="titular m">Pick your @handle</h2>
+    <canvas class="cover" id="cover" aria-hidden="true"></canvas>
+    <div class="handle">
+      <div class="face long" id="face" aria-hidden="true">@</div>
+      <div class="type"><label for="name">@</label><input id="name" type="text" maxlength="20" placeholder="yourname" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done"></div>
+      <p id="hint">Type one to see how it looks. In the app it belongs to one person only, so be quick.</p>
+    </div>
+  </section>
+</div>
+
+<section class="block">
+  <h2 class="titular i">Templates</h2>
+  <div class="temp">
+    <ol>
+      <li><i class="fa fa-paper-plane p long" aria-hidden="true"></i><h3>Share your edit</h3><p>Choose which clips other people replace. The preview is made in 480p, so it loads fast.</p></li>
+      <li><i class="fa fa-user m long" aria-hidden="true"></i><h3>It carries your @handle</h3><p>One tap on it opens your page with every template and preset you made.</p></li>
+      <li><i class="fa fa-picture-o v long" aria-hidden="true"></i><h3>Others add their clips</h3><p>Same cuts, effects and speed, new video. They export in full quality.</p></li>
+    </ol>
+    <div class="covers" aria-hidden="true">
+      <figure><canvas data-cover="0"></canvas><figcaption>Reverses<small>1 clip</small></figcaption></figure>
+      <figure><canvas data-cover="1"></canvas><figcaption>Velocity<small>3 clips</small></figcaption></figure>
+      <figure><canvas data-cover="2"></canvas><figcaption>Photos<small>6 photos</small></figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<div class="cols" id="kit">
+  <div>
+    <section class="block">
+      <h2 class="titular v">What’s inside</h2>
+      <ul class="menu">
+        <li><i class="fa fa-magic" aria-hidden="true"></i>Effects<b data-v="effects">2,501</b></li>
+        <li><i class="fa fa-star-o" aria-hidden="true"></i>Presets<b data-v="presets">107</b></li>
+        <li><i class="fa fa-text-width" aria-hidden="true"></i>Text animations<b data-v="animations">124</b></li>
+        <li><i class="fa fa-font" aria-hidden="true"></i>Text styles<b data-v="styles">140</b></li>
+        <li><i class="fa fa-google" aria-hidden="true"></i>Google Fonts<b data-v="fonts">174</b></li>
+        <li><i class="fa fa-clone" aria-hidden="true"></i>Blend modes<b data-v="blends">23</b></li>
+        <li><i class="fa fa-columns" aria-hidden="true"></i>Editor looks<b data-v="looks">4</b></li>
+        <li><i class="fa fa-globe" aria-hidden="true"></i>Languages<b data-v="languages">10</b></li>
+      </ul>
+    </section>
+    <section class="block grow">
+      <h2 class="titular">Effects by kind</h2>
+      <!-- Look: stylize, light, color, glitch, blur, noise, channel. Move: transitions, distort, motion, 3D, time, perspective.
+           Create: generate, text and shapes, particles, simulation. Cut out: keying, AI, 360° VR, utility. -->
+      <div class="donut">
+        <svg viewBox="0 0 200 200" aria-hidden="true" id="donut"></svg>
+        <p><span data-v="effects">2,501</span><span class="soft">effects</span></p>
+      </div>
+      <ul class="cells">
+        <li style="border-top-color:var(--rose)"><span class="soft">Look</span><b>38 %</b></li>
+        <li style="border-top-color:var(--violet)"><span class="soft">Move</span><b>34 %</b></li>
+        <li style="border-top-color:var(--mag)"><span class="soft">Create</span><b>25 %</b></li>
+        <li style="border-top-color:var(--lilac)"><span class="soft">Cut out</span><b>2 %</b></li>
+      </ul>
+    </section>
+  </div>
+
+  <div>
+    <section class="block">
+      <h2 class="titular m">Speed curves</h2>
+      <canvas class="drive" id="drive" aria-hidden="true"></canvas>
+      <div class="m chart"><svg id="curve" role="img" aria-label="Speed over time in percent"></svg></div>
+      <div class="pick" id="pick" role="group" aria-label="Speed curve">
+        <button type="button" id="c-reverse" aria-pressed="true">Reverse</button>
+        <button type="button" id="c-ramp" aria-pressed="false">Ramp</button>
+        <button type="button" id="c-slow" aria-pressed="false">Slow</button>
+      </div>
+      <p class="say" id="say" aria-live="polite">Below 0 % the clip plays backwards. That’s a velocity reverse.</p>
+    </section>
+    <section class="block grow">
+      <h2 class="titular" style="background:var(--pink2)">Export</h2>
+      <div class="big">Up to<b>4K<i class="fa fa-film" aria-hidden="true"></i></b></div>
+      <ul class="rows">
+        <li><span>Size</span><span class="soft">480p to 4K</span></li>
+        <li><span>Frame rate</span><span class="soft">12 to 120 fps</span></li>
+        <li><span>Format</span><span class="soft">HEVC, H.264</span></li>
+        <li><span>See-through</span><span class="soft">HEVC with alpha</span></li>
+      </ul>
+    </section>
+  </div>
+
+  <div>
+    <section class="block day grow">
+      <div class="bar">
+        <button type="button" id="prev" aria-label="Previous"><i class="fa fa-angle-left" aria-hidden="true"></i></button>
+        <h2 class="titular" id="dt">RUNS ON iOS</h2>
+        <button type="button" id="next" aria-label="Next"><i class="fa fa-angle-right" aria-hidden="true"></i></button>
+      </div>
+      <div class="mid" aria-live="polite"><b class="long" id="dn" data-v="ios">17</b><p id="dp">or later, iPhone and iPad</p></div>
+    </section>
+    <section class="block">
+      <h2 class="titular i">Canvas sizes</h2>
+      <ul class="rows">
+        <li><span>9:16</span><span class="soft">Reels, Shorts, TikTok</span></li>
+        <li><span>16:9</span><span class="soft">Widescreen</span></li>
+        <li><span>1:1</span><span class="soft">Square</span></li>
+        <li><span>4:5</span><span class="soft">Portrait post</span></li>
+        <li><span>21:9</span><span class="soft">Cinema</span></li>
+        <li><span>Custom</span><span class="soft">Any size you type</span></li>
+      </ul>
+    </section>
+  </div>
+</div>
+
+<section class="block" id="features">
+  <h2 class="titular v">What FX MOTION does</h2>
+  <div class="tabs" id="tabs" role="tablist" aria-label="Kind of feature"></div>
+</section>
+<div class="feat" data-cards="features" hidden></div>
+<div class="feat" id="feat"></div>
+
+<section class="block" id="install">
+  <h2 class="titular p">Install in three steps</h2>
+  <ol class="steps">
+    <li style="border-top-color:var(--violet)"><i class="fa fa-cloud-download v long" aria-hidden="true"></i><h3>Download the .ipa</h3><p>Tap Download .ipa and save the file to your Files app.</p></li>
+    <li style="border-top-color:var(--mag)"><i class="fa fa-usb m long" aria-hidden="true"></i><h3>Sideload it</h3><p>FX MOTION isn’t on the App Store yet. Open the file in a sideloading tool such as SideStore, AltStore, ESign or Sideloadly and install it.</p></li>
+    <li style="border-top-color:var(--rose)"><i class="fa fa-check p long" aria-hidden="true"></i><h3>Trust and open</h3><p>If iOS asks, allow the developer in Settings, then open FX MOTION and start a project.</p></li>
+  </ol>
+</section>
+
+<section class="block" id="questions">
+  <h2 class="titular i">Questions</h2>
+  <details open><summary>Is FX MOTION free?<i class="fa fa-plus" aria-hidden="true"></i></summary><p>Yes. The .ipa is a free download.</p></details>
+  <details><summary>Which devices does it run on?<i class="fa fa-plus" aria-hidden="true"></i></summary><p>iPhone and iPad with iOS <span data-v="ios">17</span> or later. On iPad the settings stay open beside the timeline, and both have a desktop layout for landscape.</p></details>
+  <details><summary>How do I update without losing my projects?<i class="fa fa-plus" aria-hidden="true"></i></summary><p>Install the new .ipa over the old app with the same tool. Don’t delete the app first, because your projects would go with it. You can also back them up to Files or iCloud Drive.</p></details>
+  <details><summary>Can I open my After Effects projects?<i class="fa fa-plus" aria-hidden="true"></i></summary><p>Yes, .aep and .aepx files open as editable layers with their keyframes. They only know the names of their videos and pictures, so you add those files yourself or pick the folder that holds them. A list then shows what came over, what is only close and what is missing.</p></details>
+  <details><summary>Can it run my After Effects presets?<i class="fa fa-plus" aria-hidden="true"></i></summary><p>It reads .ffx files and rebuilds their effects with FX MOTION’s own. A report shows which effects are fully compatible, partly compatible or not supported. After Effects plugins themselves can’t run on iPhone.</p></details>
+  <details><summary>Are my videos uploaded anywhere?<i class="fa fa-plus" aria-hidden="true"></i></summary><p>Only if you share something. Editing, background removal and tracking run on your device. When you share a template, its 480p preview and the clips you decide to keep in it go to the library.</p></details>
+  <details><summary>Is there an Android version?<i class="fa fa-plus" aria-hidden="true"></i></summary><p>Not right now. FX MOTION is built for iPhone and iPad.</p></details>
+</section>
+
+<section class="block cta">
+  <img src="icon.png" alt="FX MOTION app icon" width="112" height="112">
+  <div><h2>Start your next edit.</h2><p>Download FX MOTION and make your first velocity reverse in minutes.</p></div>
+  <a class="button white" data-link="download" href="FXMotion-Dec25-v13-signed.ipa"><i class="fa fa-cloud-download" aria-hidden="true"></i>Download .ipa</a>
+</section>
+<footer>
+  <span>© <span id="year">2026</span> FX MOTION</span>
+  <a data-link="tiktok" href="#" hidden><i class="fa fa-music" aria-hidden="true"></i>TikTok</a>
+  <a data-link="instagram" href="#" hidden><i class="fa fa-instagram" aria-hidden="true"></i>Instagram</a>
+  <a data-link="youtube" href="#" hidden><i class="fa fa-youtube-play" aria-hidden="true"></i>YouTube</a>
+  <a data-link="discord" href="#" hidden><i class="fa fa-comments" aria-hidden="true"></i>Discord</a>
+  <a data-link="telegram" href="#" hidden><i class="fa fa-telegram" aria-hidden="true"></i>Telegram</a>
+</footer>
+</div>
+
+<div class="stick" id="stick"><img src="icon.png" alt="" width="42" height="42"><p>FX MOTION<small><span data-v="version">v13</span> · free</small></p><a class="button" data-link="download" href="FXMotion-Dec25-v13-signed.ipa">Download</a></div>
+
+<script>
+{
+  const $ = id => document.getElementById(id), calm = matchMedia('(prefers-reduced-motion:reduce)').matches, TAU = Math.PI * 2;
+  const value = n => document.querySelector(`[data-v="${n}"]`)?.textContent.trim() ?? '';
+  $('year').textContent = new Date().getFullYear();
+
+  // ---------------------------------------------------------------- the picture: a car driving into the sunset
+  const looks = {
+    dusk: { sky: ['#35207f', '#5a2da8', '#8a37bd', '#c044b4', '#ee5a9c'], sun: '#fff0f8', far: ['#8a3fb0', '#6d2f9c'], near: ['#4a2790', '#3a1d78'], palm: '#28135c', road: '#1b0f40', edge: '#ff8cc4', dash: '#c9b3ff', car: '#ffffff', low: '#d8c5ff', glass: '#2c1a6b' },
+    night: { sky: ['#17103f', '#231a63', '#332a8c', '#4a3fb4', '#6d5fe0'], sun: '#e8e2ff', far: ['#3b3399', '#2d2680'], near: ['#241d66', '#1b1552'], palm: '#120d3b', road: '#0e0a2c', edge: '#8f7bff', dash: '#8f7bff', car: '#ff6bb0', low: '#c93a80', glass: '#1b1552' },
+    rose: { sky: ['#8c2f9c', '#b43aa6', '#d94a9d', '#f56b9c', '#ff9db0'], sun: '#fff6ef', far: ['#a83a9a', '#8d2f8c'], near: ['#6b2583', '#561c70'], palm: '#3c1256', road: '#2b0d42', edge: '#ffd0e2', dash: '#ffb3d1', car: '#ffffff', low: '#ffc6dd', glass: '#4c1763' }
+  };
+  const rnd = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+  const body = new Path2D('M4-7 3-15C3-20 6-22.500 11-23L19-24.200C27-33 37-37.500 49-37.500 59-37.500 66-32 73-25.200 85-24 95-21 97.500-15.500 98.500-12 98-9 96-7Z');
+  const glass = new Path2D('M26-24.500C32-31 39.500-34.500 47-34.700L48.500-24.500ZM51.500-24.500 50.300-34.700C57.500-34.500 63-30.500 69-24.500Z');
+  const lamp = new Path2D('M88-20.800 96-17.200 94-15.200 86-18Z'), wing = new Path2D('M0-29 14-28 14-25.800 0-26.400ZM8-26H11V-22H8Z');
+
+  const car = (c, x, y, L, d, p, flat) => {
+    c.save(); c.translate(x, y); c.scale(L / 100, L / 100);
+    if (flat) { c.fillStyle = flat; c.fill(body); c.fill(wing); c.restore(); return; }
+    c.fillStyle = '#00000040'; c.beginPath(); c.moveTo(6, 0); c.lineTo(96, 0); c.lineTo(112, 5); c.lineTo(20, 5); c.fill();
+    c.fillStyle = p.sun; c.globalAlpha = .16; c.beginPath(); c.moveTo(95, -18); c.lineTo(190, -34); c.lineTo(190, 3); c.lineTo(95, -14); c.fill(); c.globalAlpha = 1;
+    c.fillStyle = p.low; c.fill(wing); c.fillStyle = p.car; c.fill(body);
+    c.save(); c.clip(body); c.fillStyle = p.low; c.beginPath(); c.moveTo(0, -15); c.lineTo(60, -14); c.lineTo(100, -17); c.lineTo(100, 0); c.lineTo(0, 0); c.fill(); c.restore();
+    c.fillStyle = p.glass; c.fill(glass);
+    c.fillStyle = '#ffffff40'; c.beginPath(); c.moveTo(37, -31.500); c.lineTo(42, -33.600); c.lineTo(38.500, -24.500); c.lineTo(32, -24.500); c.fill();
+    c.fillStyle = '#fff3b8'; c.fill(lamp); c.fillStyle = '#ff3d7f'; c.fillRect(3.200, -19.500, 5, 3.600);
+    for (const w of [21.500, 78.500]) {
+      c.fillStyle = p.road; c.beginPath(); c.arc(w, -8.500, 10.800, Math.PI, 0); c.lineTo(w + 10.800, -6.500); c.lineTo(w - 10.800, -6.500); c.fill();
+      c.fillStyle = '#0d0724'; c.beginPath(); c.arc(w, -8.400, 8.900, 0, TAU); c.fill();
+      c.fillStyle = p.dash; c.beginPath(); c.arc(w, -8.400, 5.800, 0, TAU); c.fill();
+      c.strokeStyle = '#0d0724'; c.lineWidth = 1.700; c.beginPath();
+      for (let k = 0; k < 5; k++) { const a = d / 9 + k * TAU / 5; c.moveTo(w, -8.400); c.lineTo(w + Math.cos(a) * 6, -8.400 + Math.sin(a) * 6); }
+      c.stroke();
+    }
+    c.restore();
+  };
+
+  // d = how far the car has gone. Everything repeats for ever in both directions.
+  const scene = (c, W, H, d, o = {}) => {
+    const p = o.look || looks.dusk, hz = H * .66, road = H * .77, R = Math.max(W, H);
+    c.fillStyle = p.sky[0]; c.fillRect(0, 0, W, H);
+    const sx = W * .5, sy = H * .5;
+    [.78, .58, .42, .29].forEach((r, i) => { c.fillStyle = p.sky[i + 1]; c.beginPath(); c.arc(sx, sy, R * r, 0, TAU); c.fill(); });
+    const sr = Math.min(W * .3, H * .235);
+    c.fillStyle = p.sun; c.beginPath(); c.arc(sx, sy, sr, 0, TAU); c.fill();
+    c.fillStyle = p.sky[4]; for (let i = 0; i < 4; i++) c.fillRect(sx - sr, sy + sr * (.1 + i * .22), sr * 2, sr * (.035 + i * .03));
+    const hills = (gap, tall, f, col, base) => {
+      const off = d * f, a = Math.floor(off / gap) - 1;
+      for (let i = a; (i - 1.500) * gap - off < W; i++) {
+        const x = i * gap - off, h = tall * (.55 + .45 * rnd(i + gap)), w = gap * (.85 + .3 * rnd(i * 3 + 1));
+        c.fillStyle = col[0]; c.beginPath(); c.moveTo(x - w, base); c.lineTo(x, base - h); c.lineTo(x + w, base); c.fill();
+        c.fillStyle = col[1]; c.beginPath(); c.moveTo(x, base - h); c.lineTo(x + w, base); c.lineTo(x - w * .18, base); c.lineTo(x + w * .08, base - h * .45); c.fill();
+      }
+    };
+    hills(H * .42, H * .3, .06, p.far, hz + 1); hills(H * .56, H * .22, .16, p.near, road);
+    c.fillStyle = p.near[1]; c.fillRect(0, hz, W, road - hz + 1);
+    { const gap = H * .62, off = d * .42, a = Math.floor(off / gap) - 1;
+      c.fillStyle = c.strokeStyle = p.palm;
+      for (let i = a; (i - 1) * gap - off < W; i++) {
+        const x = i * gap - off + rnd(i) * gap * .4, h = H * (.34 + .12 * rnd(i + 9)), y = road + 1, lean = H * .05 * (rnd(i + 4) - .5), tx = x + lean, ty = y - h;
+        c.lineWidth = H * .014; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x, y - h * .6, tx, ty); c.stroke();
+        for (let k = 0; k < 8; k++) {
+          const a = -Math.PI * (.04 + .92 * k / 7), l = H * (.13 + .03 * rnd(i * 5 + k)), ux = Math.cos(a), uy = Math.sin(a), ex = tx + ux * l, ey = ty + uy * l * .42 + l * .34 * Math.abs(ux);
+          c.beginPath(); c.moveTo(tx, ty); c.quadraticCurveTo(tx + ux * l * .6, ty + uy * l * .85 - l * .12, ex, ey); c.quadraticCurveTo(tx + ux * l * .5, ty + uy * l * .5 + l * .05, tx, ty); c.fill();
+        }
+      } }
+    c.fillStyle = p.road; c.fillRect(0, road, W, H - road); c.fillStyle = p.edge; c.fillRect(0, road, W, Math.max(2, H * .009));
+    { const gap = H * .3, off = ((d % gap) + gap) % gap; c.fillStyle = p.dash; for (let x = -off - gap; x < W; x += gap) { c.beginPath(); c.moveTo(x, H * .955); c.lineTo(x + gap * .5, H * .955); c.lineTo(x + gap * .54, H * .972); c.lineTo(x + gap * .02, H * .972); c.fill(); } }
+    const L = Math.min(W * .62, H * .74), cx = W * (o.x ?? .5) - L * .48 + Math.sin(d * .012) * W * .05, cy = H * .905 + Math.sin(d * .09) * H * .003;
+    for (let g = o.ghosts || 0; g > 0; g--) { c.globalAlpha = .62 * (1 - g / (o.ghosts + 1)); car(c, cx - g * o.gap * L, cy, L, d, p, g % 2 ? '#ffffff' : '#ffb3dc'); }
+    c.globalAlpha = 1;
+    car(c, cx, cy, L, d * 100 / L, p);
+    if (o.fast) { c.fillStyle = '#ffffff'; for (let i = 0; i < 9; i++) { const y = H * (.12 + .74 * rnd(i + 3)), l = W * (.2 + .4 * rnd(i + 5)) * o.fast, x = W - (((d * (2.200 + rnd(i)) + i * W * .37) % (W + l * 2)) + W + l * 2) % (W + l * 2) + l * .2; c.globalAlpha = .5 * o.fast; c.fillRect(x, y, l, Math.max(1.500, H * .006)); } c.globalAlpha = 1; }
+  };
+
+  // ---------------------------------------------------------------- effects, drawn with plain canvas
+  const spare = [];
+  const buf = (i, W, H) => { const b = spare[i] ??= document.createElement('canvas').getContext('2d'); if (b.canvas.width !== W || b.canvas.height !== H) { b.canvas.width = W; b.canvas.height = H; } b.setTransform(1, 0, 0, 1, 0, 0); b.globalCompositeOperation = 'source-over'; b.globalAlpha = 1; b.clearRect(0, 0, W, H); return b; };
+  // s: W, H, a = amount 0…1, t = seconds, draw(context, distance offset, options)
+  const channels = (c, s, src, dx, dy) => {
+    c.fillStyle = '#000'; c.fillRect(0, 0, s.W, s.H); c.globalCompositeOperation = 'lighter';
+    [['#f00', dx, dy], ['#0f0', 0, 0], ['#00f', -dx, -dy]].forEach(([k, x, y]) => { const b = buf(1, s.W, s.H); b.drawImage(src, 0, 0); b.globalCompositeOperation = 'multiply'; b.fillStyle = k; b.fillRect(0, 0, s.W, s.H); c.drawImage(b.canvas, x - Math.abs(x), y - Math.abs(y), s.W + 2 * Math.abs(x), s.H + 2 * Math.abs(y)); });
+    c.globalCompositeOperation = 'source-over';
+  };
+  const fx = {
+    'Echo'(c, s) { s.draw(c, 0, { ghosts: 1 + Math.round(s.a * 7), gap: .05 + s.a * .11, x: .5 + s.a * .1 }); },
+    'RGB split'(c, s) { const b = buf(0, s.W, s.H); s.draw(b); const k = s.a * s.W * .045 * (.75 + .25 * Math.sin(s.t * 5)); channels(c, s, b.canvas, k, k * .25); },
+    'Glitch'(c, s) {
+      const b = buf(0, s.W, s.H), n = Math.floor(s.t * 9); s.draw(b); const on = rnd(n) < .35 + s.a * .6, k = on ? s.a * s.W * .03 * (rnd(n + 2) - .3) * 2 : 0;
+      channels(c, s, b.canvas, k, 0); if (!on) return;
+      const q = buf(2, s.W, s.H); q.drawImage(c.canvas, 0, 0);
+      for (let i = 0; i < 4 + s.a * 12; i++) { const y = rnd(n * 7 + i) * s.H, h = s.H * (.01 + .07 * rnd(n * 3 + i)), x = (rnd(n * 5 + i) - .5) * s.W * s.a * .5; c.drawImage(q.canvas, 0, y, s.W, h, x, y, s.W, h); }
+    },
+    'Vertical Time Slice'(c, s) { const n = 5 + Math.round(s.a * 11), w = s.W / n; for (let i = 0; i < n; i++) { c.save(); c.beginPath(); c.rect(Math.floor(i * w), 0, Math.ceil(w) + 1, s.H); c.clip(); c.translate(0, Math.sin(s.t * 2.400 - i * .5) * s.H * .05 * s.a); c.translate(0, 0); s.draw(c, -i * s.H * .1 * s.a, { over: 1 }); c.restore(); } },
+    'Shatter'(c, s) {
+      const b = buf(0, s.W, s.H); s.draw(b); c.fillStyle = '#120a2b'; c.fillRect(0, 0, s.W, s.H);
+      const f = Math.max(0, Math.sin(s.t * 1.300)) ** 1.500 * s.a * 1.150, nx = Math.max(4, Math.round(s.W / s.H * 6)), ny = 6, w = s.W / nx, h = s.H / ny, P = (i, j) => [(i + (i > 0 && i < nx ? (rnd(i * 9 + j) - .5) * .7 : 0)) * w, (j + (j > 0 && j < ny ? (rnd(j * 11 + i) - .5) * .7 : 0)) * h];
+      c.globalAlpha = Math.max(0, 1 - f * 12); c.drawImage(b.canvas, 0, 0); c.globalAlpha = 1; if (f < .004) return;
+      for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) for (const q of [[P(i, j), P(i + 1, j), P(i, j + 1)], [P(i + 1, j), P(i + 1, j + 1), P(i, j + 1)]]) {
+        const x = (q[0][0] + q[1][0] + q[2][0]) / 3, y = (q[0][1] + q[1][1] + q[2][1]) / 3, r = rnd(i * 13 + j * 7 + x), vx = (x / s.W - .5) * 1.100 + (r - .5) * .3, vy = (y / s.H - .6) * .9 - .12;
+        c.save(); c.translate(x + vx * f * s.W * .8, y + vy * f * s.H * .8 + f * f * s.H * .3); c.rotate((r - .5) * f * 6); const z = 1 + (r - .4) * f * .8; c.scale(z * Math.max(.06, Math.abs(Math.cos(f * 4 * r))), z); c.beginPath(); q.forEach(([a, e], k) => k ? c.lineTo(a - x, e - y) : c.moveTo(a - x, e - y)); c.closePath(); c.clip(); c.drawImage(b.canvas, -x, -y); c.restore();
+      }
+    },
+    'Kaleidoscope'(c, s) {
+      const b = buf(0, s.W, s.H); s.draw(b); const n = 4 + 2 * Math.round(s.a * 4), R = Math.hypot(s.W, s.H) / 2, a = TAU / n; c.fillStyle = '#120a2b'; c.fillRect(0, 0, s.W, s.H);
+      c.save(); c.translate(s.W / 2, s.H / 2); c.rotate(s.t * .22);
+      for (let i = 0; i < n; i++) { c.save(); c.rotate(i * a); if (i % 2) c.scale(1, -1); c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, R, -a / 2 - .012, a / 2 + .012); c.closePath(); c.clip(); c.rotate(-.5 - s.t * .1); c.drawImage(b.canvas, -s.W * .5, -s.H * .74, s.W * 1.250, s.H * 1.250); c.restore(); }
+      c.restore();
+    },
+    'Halftone'(c, s) {
+      const n = Math.round(70 - s.a * 44), g = s.H / n, m = Math.ceil(s.W / g), b = buf(0, s.W, s.H), q = buf(3, m, n); s.draw(b); q.imageSmoothingQuality = 'high'; q.drawImage(b.canvas, 0, 0, m, n);
+      const px = q.getImageData(0, 0, m, n).data; c.fillStyle = '#1b0f40'; c.fillRect(0, 0, s.W, s.H);
+      for (let k = 0, j = 0; j < n; j++) for (let i = 0; i < m; i++, k += 4) { const r = px[k], e = px[k + 1], l = px[k + 2], y = (r * .4 + e * .45 + l * .15) / 255; if (y < .09) continue; c.fillStyle = `rgb(${r},${e},${l})`; c.beginPath(); c.arc((i + .5) * g, (j + .5) * g, g * Math.min(.62, .2 + y * .52), 0, TAU); c.fill(); }
+    },
+    'Wave Warp'(c, s) { const b = buf(0, s.W, s.H), h = Math.max(2, Math.round(s.H / 160)); s.draw(b); c.fillStyle = '#120a2b'; c.fillRect(0, 0, s.W, s.H); for (let y = 0; y < s.H; y += h) { const x = Math.sin(y / s.H * 14 + s.t * 4) * s.a * s.W * .05; c.drawImage(b.canvas, 0, y, s.W, h, x - s.W * s.a * .055, y, s.W * (1 + s.a * .11), h); } },
+    'Zoom blur'(c, s) { const b = buf(0, s.W, s.H); s.draw(b, 0, { fast: s.a }); c.drawImage(b.canvas, 0, 0); for (let i = 1; i < 10; i++) { const z = 1 + i * .025 * s.a * (1.100 + .5 * Math.sin(s.t * 3)); c.globalAlpha = .38 * (1 - i / 12); c.drawImage(b.canvas, s.W * .5 * (1 - z), s.H * .52 * (1 - z), s.W * z, s.H * z); } c.globalAlpha = 1; },
+    'Pixelate'(c, s) { const n = Math.max(8, Math.round(96 - s.a * 82)), m = Math.max(4, Math.round(n * s.W / s.H)), b = buf(0, s.W, s.H), q = buf(3, m, n); s.draw(b); q.drawImage(b.canvas, 0, 0, m, n); c.imageSmoothingEnabled = false; c.drawImage(q.canvas, 0, 0, s.W, s.H); c.imageSmoothingEnabled = true; }
+  };
+
+  // ---------------------------------------------------------------- one clock for every picture, and only for those you can see
+  const shows = [];
+  const show = (canvas, draw, sharp = 1.500) => {
+    const it = { canvas, draw, seen: false, c: canvas.getContext('2d') };
+    it.fit = () => { const k = Math.min(devicePixelRatio || 1, sharp), W = Math.max(2, Math.round(canvas.clientWidth * k)), H = Math.max(2, Math.round(canvas.clientHeight * k)); if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; } };
+    shows.push(it); it.fit(); requestAnimationFrame(() => paint(it, 2.200));
+    const sizes = new ResizeObserver(() => { it.fit(); if (calm || !it.seen) paint(it, 2.200); }); sizes.observe(canvas);
+    const eyes = new IntersectionObserver(e => { it.seen = e[e.length - 1].isIntersecting; if (it.seen) wake(); }, { rootMargin: '60px' }); eyes.observe(canvas);
+    return it;
+  };
+  const paint = (it, t) => { it.c.setTransform(1, 0, 0, 1, 0, 0); it.draw(it.c, it.canvas.width, it.canvas.height, t); };
+  let running = 0, start = performance.now();
+  const wake = () => { if (!running && !calm) running = requestAnimationFrame(tick); };
+  const tick = now => { running = 0; let any = false; const t = (now - start) / 1000; for (const it of shows) if (it.seen) { any = true; paint(it, t); } if (any && !document.hidden) running = requestAnimationFrame(tick); };
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) wake(); });
+  // Distance = speed added up. A curve is a list of percent values at even steps.
+  const road = (pts, secs) => { const at = u => { const f = Math.min(.99999, Math.max(0, u)) * (pts.length - 1), i = Math.floor(f); const k = f - i, e = k * k * (3 - 2 * k); return pts[i] + (pts[i + 1] - pts[i]) * e; }, sum = [0]; for (let i = 1; i <= 240; i++) sum.push(sum[i - 1] + at((i - .5) / 240) / 100 * secs / 240); return { at, end: sum[240], go: t => { const n = Math.floor(t / secs), u = (t / secs - n) * 240, i = Math.floor(u); return n * sum[240] + sum[i] + ((sum[i + 1] ?? sum[240]) - sum[i]) * (u - i); } }; };
+
+  // ---------------------------------------------------------------- the phone at the top
+  const LEN = 9, PX = 58, film = road([60, 160, 420, 90, -260, -180, 60, 220, 380, 120, 60], LEN);
+  const plan = [['Echo', .9, 2.500], ['RGB split', 3.200, 4.500], ['Vertical Time Slice', 5.200, 6.600], ['Shatter', 7.200, 8.600]];
+  {
+    const lane = [[['Clip 1', 0, 2.900, '#7450f5'], ['Reverse', 2.960, 5, '#5c3ad6'], ['Clip 2', 5.060, 9, '#7450f5']], plan.map(([n, a, b], i) => [n, a, b, ['#d93680', '#ab3fc6', '#d93680', '#ab3fc6'][i]]), [['Text', 1.600, 3.400, '#3f8f8a'], ['@you', 5.600, 8.200, '#3f8f8a']]];
+    let h = '';
+    for (const loop of [-1, 0, 1]) {
+      const x = t => ((t + loop * LEN) * PX).toFixed(1);
+      for (let s = 0; s < LEN * 2; s++) h += `<i style="left:${x(s / 2)}px${s % 2 ? ';height:4px' : ''}"></i>`;
+      lane.forEach((l, r) => l.forEach(([n, a, b, k]) => h += `<s style="left:${x(a)}px;top:${16 + r * 38}px;width:${((b - a) * PX - 2).toFixed(1)}px;background:${k}">${n}</s>`));
+      for (const k of [.9, 1.800, 2.900, 3.700, 5.060, 6.400, 7.800]) h += `<u style="left:${x(k)}px;top:${16 + 26}px"></u>`;
+      let bars = ''; for (let i = 0; i < LEN * 9; i++) bars += `<rect x="${i * PX / 9}" y="${16 - 13 * (.25 + .75 * rnd(i) * (i % 9 < 3 ? 1 : .55))}" width="3.200" height="${26 * (.25 + .75 * rnd(i) * (i % 9 < 3 ? 1 : .55))}" rx="1.500"/>`;
+      h += `<s style="left:${x(0)}px;top:${16 + 3 * 38}px;width:${LEN * PX - 2}px;background:#33265f;padding:0"><svg width="${LEN * PX}" height="32" fill="#ff6bb0">${bars}</svg></s>`;
+    }
+    $('lanes').innerHTML = h;
+  }
+  let label = '';
+  const phone = show($('film'), (c, W, H, t) => {
+    const u = t % LEN, on = plan.find(([, a, b]) => u >= a && u < b), v = film.at(u / LEN), d = film.go(t) * H * .55;
+    const s = { W, H, t, a: 0, draw: (k, off = 0, o = {}) => scene(k, W, H, d + off, { fast: Math.max(0, Math.min(1, (Math.abs(v) - 200) / 220)), ...o }) };
+    if (on) { const [n, a, b] = on, e = Math.min(1, (u - a) / .25, (b - u) / .25); s.a = .75 * e; if (n === 'Shatter') s.t = (u - a) / (b - a) * Math.PI / 1.300; fx[n](c, s); } else s.draw(c);
+    if (u > 1.600 && u < 3.400) { const k = Math.min(1, (u - 1.600) / .2, (3.400 - u) / .2); c.save(); c.globalAlpha = k; c.translate(W / 2, H * .29); c.scale(1.600 - .6 * k, 1.600 - .6 * k); c.font = `700 ${W * .2}px Ubuntu, sans-serif`; c.textAlign = 'center'; c.fillStyle = '#2a0f5e'; c.fillText('DRIFT', W * .012, W * .014); c.fillStyle = '#fff'; c.fillText('DRIFT', 0, 0); c.restore(); }
+    const say = on ? on[0] : v < 0 ? 'Reverse' : `Speed ${Math.round(v)} %`;
+    if (say !== label) { label = say; $('now').textContent = say; }
+    $('clock').textContent = `00:0${Math.floor(u)}.${Math.floor(u * 10 % 10)}`;
+    $('lanes').style.transform = `translateX(${-u * PX}px)`;
+  }, 2);
+
+  // ---------------------------------------------------------------- the playground
+  let pick = 'Echo', much = .6, bare = false, touched = false, since = 0;
+  $('chips').innerHTML = Object.keys(fx).map(n => `<button type="button" aria-pressed="${n === pick}">${n}</button>`).join('');
+  const choose = (n, by) => { pick = n; since = performance.now(); if (by) touched = true; for (const b of $('chips').children) { const on = b.textContent === n; b.setAttribute('aria-pressed', on); if (on) { const r = $('chips'); r.scrollTo({ left: b.offsetLeft - r.offsetLeft - (r.clientWidth - b.clientWidth) / 2, behavior: calm ? 'auto' : 'smooth' }); } } if (calm) paint(play, 2.200); };
+  $('chips').addEventListener('click', e => { const b = e.target.closest('button'); if (b) choose(b.textContent, true); });
+  const amount = by => { much = $('much').value / 100; $('much').style.setProperty('--n', $('much').value + '%'); $('muchsay').textContent = $('much').value + ' %'; if (by) touched = true; if (calm && play) paint(play, 2.200); };
+  $('much').addEventListener('input', () => amount(true));
+  const cruise = road([120, 200, 340, 160, 80, 120], 7);
+  const play = show($('play'), (c, W, H, t) => {
+    const d = cruise.go(t) * H * .5, s = { W, H, t, a: much, draw: (k, off = 0, o = {}) => scene(k, W, H, d + off, o) };
+    if (bare || much < .01) s.draw(c); else fx[pick](c, s);
+    // Until somebody touches it, it shows one after the other.
+    if (!touched && performance.now() - since > 3600) { const l = Object.keys(fx); choose(l[(l.indexOf(pick) + 1) % l.length]); }
+  });
+  amount(); since = performance.now();
+  const hold = on => { bare = on; if (calm) paint(play, 2.200); };
+  let wait = 0;
+  $('play').addEventListener('pointerdown', () => { wait = setTimeout(() => { touched = true; hold(true); $('tip').hidden = true; }, 130); });
+  for (const e of ['pointerup', 'pointercancel', 'pointerleave']) $('play').addEventListener(e, () => { clearTimeout(wait); hold(false); });
+  $('play').addEventListener('contextmenu', e => e.preventDefault());
+
+  // ---------------------------------------------------------------- template covers
+  const back = road([200, 260, -320, -200, 200], 4), ramp = road([60, 60, 460, 460, 60], 3.200), calmly = road([120, 120], 4);
+  const covers = [
+    (c, W, H, t) => { const v = back.at(t % 4 / 4); scene(c, W, H, back.go(t) * H * .4, { look: looks.night, fast: Math.abs(v) > 220 ? .7 : 0 }); if (v < 0) { c.fillStyle = '#fff'; for (const k of [0, 1]) { c.beginPath(); c.moveTo(W * (.4 + k * .16), H * .2); c.lineTo(W * (.54 + k * .16), H * .14); c.lineTo(W * (.54 + k * .16), H * .26); c.fill(); } } },
+    (c, W, H, t) => { const v = ramp.at(t % 3.200 / 3.200), s = { W, H, t, a: Math.max(0, (v - 100) / 360), draw: (k, off = 0, o = {}) => scene(k, W, H, ramp.go(t) * H * .4 + off, { look: looks.rose, ...o }) }; s.a > .05 ? fx['Zoom blur'](c, s) : s.draw(c); },
+    (c, W, H, t) => { const s = { W, H, t, a: .5, draw: (k, off = 0, o = {}) => scene(k, W, H, calmly.go(t) * H * .3 + off, { look: looks.dusk, ...o }) }; fx[t % 5 < 2.500 ? 'Kaleidoscope' : 'Vertical Time Slice'](c, s); }
+  ];
+  for (const k of document.querySelectorAll('[data-cover]')) show(k, (c, W, H, t) => { c.fillStyle = '#120a2b'; c.fillRect(0, 0, W, H); c.save(); c.beginPath(); c.rect(0, 0, W, H * .86); c.clip(); covers[k.dataset.cover](c, W, Math.round(H * .86), t); c.restore(); }, 1.250);
+
+  // ---------------------------------------------------------------- speed curves
+  const curves = {
+    reverse: { pts: [100, 300, 60, -250, -60, 100], say: 'Below 0 % the clip plays backwards. That’s a velocity reverse.' },
+    ramp: { pts: [60, 60, 380, 380, 60, 60], say: 'Fast in the middle, slow at both ends: a ramp that lands on the beat.' },
+    slow: { pts: [100, 100, 25, 25, 25, 100], say: 'A quarter of the speed, with frames blended so it stays smooth.' }
+  };
+  const svg = $('curve'), lo = -300, hi = 400, L = 60, R = 20, T = 12, B = 14, H0 = 190, SEC = 4.600;
+  let curve = 'reverse', way = road(curves.reverse.pts, SEC), W0 = 300, dot;
+  const X = u => L + u * (W0 - L - R), Y = v => T + (hi - v) / (hi - lo) * (H0 - T - B);
+  const chart = () => {
+    W0 = svg.clientWidth || 300;
+    const lines = [400, 200, 0, -200].map(v => `<line x1="${L}" x2="${W0 - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#fff" stroke-opacity="${v ? .28 : .8}"/><text x="${L - 7}" y="${Y(v) + 5}" text-anchor="end" fill="#fff" font-size="13">${v < 0 ? '−' + -v : v}%</text>`).join('');
+    let l = ''; for (let i = 0; i <= 100; i++) l += `${X(i / 100).toFixed(1)},${Y(way.at(i / 100)).toFixed(1)} `;
+    const p = curves[curve].pts;
+    svg.innerHTML = `${lines}<polygon points="${X(0)},${Y(0)} ${l} ${X(1)},${Y(0)}" fill="#fff" fill-opacity=".14"/><polyline points="${l}" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>${p.map((v, i) => `<rect x="-5.500" y="-5.500" width="11" height="11" transform="translate(${X(i / (p.length - 1))} ${Y(v)}) rotate(45)" fill="#fff"/>`).join('')}<circle r="8" fill="#ff8cc4" stroke="#fff" stroke-width="2.500"/>`;
+    dot = svg.querySelector('circle'); place(0);
+  };
+  const place = u => { dot.setAttribute('cx', X(u)); dot.setAttribute('cy', Y(way.at(u))); };
+  const drive = show($('drive'), (c, W, H, t) => { const u = t % SEC / SEC, v = way.at(u); scene(c, W, H, way.go(t) * H * .9, { fast: Math.max(0, Math.min(1, (Math.abs(v) - 170) / 200)) }); if (dot) place(u); });
+  for (const n in curves) $('c-' + n).addEventListener('click', () => { curve = n; way = road(curves[n].pts, SEC); for (const m in curves) $('c-' + m).setAttribute('aria-pressed', m === n); $('say').textContent = curves[n].say; chart(); if (calm) paint(drive, 2.200); });
+  const wide = new ResizeObserver(chart); wide.observe(svg);
+
+  // ---------------------------------------------------------------- numbers
+  const days = [['RUNS ON iOS', value('ios'), 'or later, iPhone and iPad'], ['EXPORT', '120', 'frames per second'], ['EDITOR LOOKS', value('looks'), 'FX MOTION, CapCut style, Alight Motion style and desktop'], ['TRACKING', '5', 'ways: automatic, object, surface, two points, face'], ['CAPTION STYLES', '10', 'for speech that writes itself down']];
+  const reach = (el, n) => el.style.textShadow = Array.from({ length: n }, (_, i) => `${i + 1}px ${i + 1}px var(--s)`).join();
+  reach($('dn'), 130); reach($('face'), 70);
+  let day = 0; const turn = d => { day = (day + d + days.length) % days.length; [$('dt').textContent, $('dn').textContent, $('dp').textContent] = days[day]; };
+  $('prev').addEventListener('click', () => turn(-1)); $('next').addEventListener('click', () => turn(1));
+  {
+    const parts = [[38.4, '#ff6bb0'], [33.9, '#7450f5'], [25.3, '#ab3fc6'], [2.4, '#d9b8ff']]; let at = 0;
+    $('donut').innerHTML = '<g transform="rotate(-90 100 100)">' + parts.map(([n, k]) => { const s = `<circle cx="100" cy="100" r="82" stroke="${k}" pathLength="100" stroke-dasharray="${n + .4} ${100 - n - .4}" stroke-dashoffset="${-at}"/>`; at += n; return s; }).join('') + '</g>';
+    // Numbers count up the first time you see them.
+    if (!calm) {
+      const eyes = new IntersectionObserver(es => es.forEach(e => {
+        if (!e.isIntersecting) return; eyes.unobserve(e.target);
+        const el = e.target, full = el.textContent, m = full.match(/^\D*?(\d[\d,. ]*)/); if (!m) return;
+        const end = parseInt(m[1].replace(/\D/g, ''), 10), comma = /[,. ]\d{3}/.test(m[1]), t0 = performance.now(); if (!end || end > 1e7) return;
+        const step = now => { const k = Math.min(1, (now - t0) / 1100), n = Math.round(end * (1 - (1 - k) ** 4)); el.textContent = k < 1 ? full.replace(m[1], comma ? n.toLocaleString('en-US') : n) : full; if (k < 1) requestAnimationFrame(step); };
+        requestAnimationFrame(step);
+      }), { threshold: .6 });
+      for (const el of document.querySelectorAll('.menu b,.donut p [data-v]')) eyes.observe(el);
+    }
+  }
+
+  // ---------------------------------------------------------------- handles, with the same colours as in the app
+  const pairs = [['#7c5cff', '#ff5c8a'], ['#12b5a6', '#3a7bff'], ['#ff8a3c', '#ff3c6e'], ['#3c8dff', '#8a5cff'], ['#22b573', '#0e8f9c'], ['#f2459b', '#7a3cff'], ['#f5a524', '#ff5e3c'], ['#5865f2', '#18b4d8']];
+  const dark = k => '#' + [1, 3, 5].map(i => Math.round(parseInt(k.slice(i, i + 2), 16) * .72).toString(16).padStart(2, '0')).join('');
+  const paintFace = h => { let n = 5381n; for (const ch of new TextEncoder().encode(h)) n = BigInt.asIntN(64, n * 33n + BigInt(ch)); let k = Number(n % 8n); const [a] = [pairs[Math.abs(k)]]; $('face').style.background = `linear-gradient(135deg,${a[0]},${a[1]})`; $('face').style.setProperty('--s', dark(a[1])); $('face').textContent = (h.match(/[a-z0-9]/) || ['@'])[0].toUpperCase(); };
+  $('name').addEventListener('input', e => {
+    const h = e.target.value.normalize('NFKD').toLowerCase().replace(/[^a-z0-9_.]/g, '').slice(0, 20); if (h !== e.target.value) e.target.value = h; paintFace(h);
+    const bad = h.length && (h.length < 3 ? 'At least 3 characters.' : !/[a-z]/.test(h) || /^\.|\.$|\.\./.test(h) ? 'It needs a letter, and no dot at the start or the end.' : '');
+    $('hint').textContent = !h ? 'Type one to see how it looks. In the app it belongs to one person only, so be quick.' : bad || `@${h} looks good. Get the app and take it before somebody else does.`;
+  });
+  paintFace('');
+  show($('cover'), (c, W, H, t) => scene(c, W, H, t * H * .25, { look: looks.night, x: .78 }), 1.250);
+
+  // ---------------------------------------------------------------- what it does
+  const groups = {
+    'Effects': [['magic', `${value('effects')} effects`, 'The After Effects library, plus effects in the style of Boris FX, Sapphire and Alight Motion. Each one shows a small preview before you add it.'], ['star', 'Moving presets', `All ${value('presets')} play on your own example clip: shakes, zooms, reverses, looks and text.`], ['puzzle-piece', 'Shatter', 'Break a layer into solid 3D pieces: glass, bricks, puzzle or your own map. Two forces and physics push them, and it can put itself back together.'], ['cube', 'Raster Extrude', 'Flat at 0°, solid as soon as it turns. Gives photos, cut-outs and shapes real depth.'], ['barcode', 'Vertical Time Slice', 'Cut the picture into strips that each run a little later. Set how many, the delay and the order.'], ['user-o', 'Background remover', 'Cuts people out step by step, with an erase and restore brush you can zoom right into.']],
+    'Motion': [['backward', 'Velocity & reverse', 'Speed curves that dip below 0 % for velocity reverse, smooth slow motion and FPS lag.'], ['diamond', 'Keyframes & graphs', 'Keyframe every setting of every effect. Pick Ease, Bounce, Elastic and more, or draw your own graph.'], ['video-camera', '3D camera tracking', 'It works out how the camera moved. Tap a dot on a floor, wall or table and add text or a shape. It stays there as the camera moves.'], ['crosshairs', 'Motion tracking', 'Follow an object, a face, two points or a flat surface like a screen, then attach any layer. Stabilize takes the shake out.'], ['object-group', 'Compositions & cameras', 'Put layers inside compositions, switch on 3D for depth and film them with a camera. Track mattes and drawn masks included.'], ['heartbeat', 'On the beat', 'Find the beats in your music and let cuts, shakes and effects land on them.']],
+    'Text': [['text-height', 'Text animations', `${value('animations')} moves and loops by letter, word or line, with easing, order and your own range.`], ['font', 'Styles', `${value('styles')} finished looks like neon, glitch and chrome. One tap, then change what you like.`], ['commenting-o', 'Auto captions', 'Speech in your clip becomes text on the timeline, with ten caption styles to start from.'], ['cube', '3D text', 'Real thickness with bevels and light, turned by keyframes or a camera.'], ['google', 'Fonts', `${value('fonts')} Google Fonts in one tap, every font on your iPhone, and your own .ttf and .otf files.`]],
+    'Open files': [['folder-open', 'After Effects projects', 'Open an .aep or .aepx and pick a composition. Layers, keyframes, masks, mattes, text, shapes and cameras become editable.'], ['download', '.ffx presets', 'Twixtor, Sapphire, BCC and Magic Bullet Looks settings turn into editable effects, with a report of what fits.'], ['file-code-o', 'Alight Motion projects', '.xml and .amproj files open with their layers, keyframes and effects.'], ['archive', '.nova files', 'Text packs and projects from Nova Editor open as layers you can change.'], ['file-o', '.fmp projects', 'Save a whole project with its clips in one file and send it to a friend.']],
+    'Share': [['paper-plane', 'Templates', 'Share an edit so others can drop in their own clips. Search the library, swipe through previews and use any of them.'], ['at', '@handles', 'One name that only you have. It’s on everything you share, and people can mention you.'], ['users', 'Community presets', 'Upload your own looks or .ffx files with a short video that shows them, and add other people’s in one tap.']],
+    'Workspace': [['columns', `${value('looks')} editor looks`, 'FX MOTION’s own, one like CapCut, one like Alight Motion, and a desktop layout when you turn your phone.'], ['paint-brush', 'Your theme', 'Eight colour themes, or make your own, in light or dark.'], ['rocket', 'Fast 4K export', 'HEVC or H.264 up to 120 fps, with export presets you can save and transparent video.'], ['forward', 'Pre-render', 'Draw heavy layers once into a clip that plays smoothly. Edit Original brings the layers back.'], ['bolt', 'Quick hands', 'Copy layers from one project to another, paste styles and keyframes, replace media and move many keyframes at once.'], ['cloud-upload', 'Backups', 'Save all your projects to Files or iCloud Drive and bring them back any time.']]
+  };
+  const tone = ['v', 'm', 'p', 'm', 'p', 'v'], names = Object.keys(groups);
+  $('tabs').innerHTML = names.map((n, i) => `<button type="button" role="tab" id="tab${i}" aria-controls="feat" aria-selected="${!i}">${n}</button>`).join('');
+  const open = i => { [...$('tabs').children].forEach((b, k) => b.setAttribute('aria-selected', k === i)); const box = $('feat'); box.replaceChildren(...groups[names[i]].map(([icon, title, text], k) => { const a = document.createElement('article'), h = document.createElement('h3'), f = document.createElement('i'), s = document.createElement('span'), p = document.createElement('p'); h.className = tone[k % 6]; f.className = 'fa long fa-' + icon; f.setAttribute('aria-hidden', 'true'); s.textContent = title; p.textContent = text; h.append(f, s); a.append(h, p); return a; })); };
+  $('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { open([...$('tabs').children].indexOf(b)); b.scrollIntoView({ block: 'nearest', inline: 'center', behavior: calm ? 'auto' : 'smooth' }); } });
+  open(0);
+
+  // ---------------------------------------------------------------- the bar at the bottom of a phone
+  const bar = new IntersectionObserver(e => $('stick').classList.toggle('on', !e[0].isIntersecting && e[0].boundingClientRect.top < 0)); bar.observe(document.querySelector('.go'));
+  // How big the file is, if the site can tell.
+  const get = document.querySelector('[data-link=download]').href;
+  if (new URL(get, location).origin === location.origin && !$('size').textContent) fetch(get, { method: 'HEAD' }).then(r => { const n = +r.headers.get('content-length'); if (r.ok && n > 1e5) { $('size').textContent = (n / 1e6).toFixed(1) + ' MB'; $('size').hidden = false; } }).catch(() => {});
+}
+</script>
+</body>
+</html>
